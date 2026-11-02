@@ -53,6 +53,13 @@
 * **Características**:
   - No se puede predecir el orden de ejecución de los distintos procesos.
   - Necesita mecanismos de comunicación entre procesos para producir resultados deterministas.
+* **Estados**
+  * **Nuevo**: proceso en creación.
+  * **Listo**: proceso esperando su ejecución.
+  * **En ejecución**: proceso que se está ejecutando por la CPU.
+  * **Terminado**: proceso finalizado.
+  * **Bloqueado**: proceso a la espera de una operación E/S.
+  * **Suspenso:** procesos guardado en memoria secundaria para liberar recursos de la memoria principal. 
 
 **Sistema multiprocesador**:
 * Sistema con más de un procesador.
