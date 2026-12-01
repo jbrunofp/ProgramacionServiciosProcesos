@@ -31,7 +31,7 @@
 
 ## Concurrencia y distribución
 
-**Sistema monoprocesador [Sistema_monoProcesador]**:
+**Sistema monoprocesador**:
 * Sistema con procesador único.
  * Debe atender el uso de los recursos, que podrán ser compartidos o no por más de un proceso.
 * **Multiprogramación // Programación concurrente**:
@@ -73,4 +73,4 @@
 **Sistema distribuido**:
 * Sistema formado por múltiples equipos de uno o más procesadores.
 * Los procesos se comunican a través de la red.
-## Sistema Monoprocesador [#Sistema_monoProcesador]
+
