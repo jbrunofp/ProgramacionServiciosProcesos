@@ -19,7 +19,7 @@
    4.7 Barreras (Barriers)
 5. El problema productor-consumidor.
    5.1 Solución con Mecanismos Básicos (Lock y condition)
-   5.2 Solución con l clse Queue.
+   5.2 Solución con la clase Queue.
 
 ### ANEXO : La cena de los filósofos
 - Simulación en python con interbloqueo.
@@ -49,7 +49,8 @@ Al contrario que los procesos, estos son unidades más ligeros pero que pertenec
 Todos los hilos dentro de un mismo proceso, comparten el mismo espacio de memoria.
 A pesar de contar con el mismo espacio de memoria, cada hilo cuneta con su propia **pila de ejecución** (para ejecutar variables locales y llamadas a funciones), **contador de programa** (la próxima instrucción a ejecutar) y **registro de la CPU**.
 
-El sistema operativo ve y gestiona cada hilo. A través del **scheduler**, el S.O asigna activamente tiempo de CPPU a cada hilo 
+El sistema operativo ve y gestiona cada hilo. A través del **scheduler**, el S.O asigna activamente tiempo de CPU a cada hilo.
+Cuando un hilo se queda sin quantum o se bloquea, el **dispatcher** se encarga de hacer el cambio de contexto (guardar el estado del hilo y cargar el siguiente). Más eficiente que entre procesos.
 
 [Volver al inicio](#indice)
 
