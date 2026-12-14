@@ -36,11 +36,7 @@
 [Volver al inicio](#índice)
 ## Concurrencia y distribución
 
-<<<<<<< HEAD
-**Sistema monoprocesador**:
-=======
 ### **Sistema monoprocesador**:
->>>>>>> 0531fedacc19aca0cc3bfa0e3b8c8f7116077732
 * Sistema con procesador único.
  * Debe atender el uso de los recursos, que podrán ser compartidos o no por más de un proceso.
 * **Multiprogramación // Programación concurrente**:
@@ -83,8 +79,6 @@
 * Sistema formado por múltiples equipos de uno o más procesadores.
 * Los procesos se comunican a través de la red.
 
-<<<<<<< HEAD
-=======
 [Volver al inicio](#índice)
 ## **Gestión de procesos**
 Lo que necesita:
@@ -106,4 +100,3 @@ Entre la información que este contiene y guarda, nos encontramos con los siguie
 * **Registros de la CPU**: 
 * **Puntero**
 ### Scheduler
->>>>>>> 0531fedacc19aca0cc3bfa0e3b8c8f7116077732
