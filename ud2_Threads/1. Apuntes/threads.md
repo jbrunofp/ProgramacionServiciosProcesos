@@ -8,16 +8,16 @@
     2.3 [GIL (Global INterpreter Locker)](#gil)
     2.4 [No determinismo](#no-determinismo)
 3. [Creación y puesta en ejecución](#creacion-y-puesta-en-ejecucion)
-   3.1 [Almacenamiento local](#)
-   3.2 [Herencia de la clase thread](#)
-4. [Sincronismo](#)
-   4.1 [Lock - exclusión mutua básica](#)
-   4.2 [Rlock - lock reentrante](#)
-   4.3 [Event](#)
-   4.4 [Condition](#)
-   4.5 [Semaphore - control de recursos contados](#)
-   4.6 [Temporizadores (Timers)](#)
-   4.7 [Barreras (Barriers)](#)
+   3.1 [Almacenamiento local](#almacenamiento-local)
+   3.2 [Herencia de la clase thread](#herencia-de-la-clase-thread)
+4. [Sincronismo](#sincronismo)
+   4.1 [Lock - exclusión mutua básica](#lock-exclusión-mutua-básica)
+   4.2 [Rlock - lock reentrante](#rlock---lock-reentrante)
+   4.3 [Event](#event)
+   4.4 [Condition](#condition)
+   4.5 [Semaphore - control de recursos contados](#semaphore---control-de-recursos-contados)
+   4.6 [Temporizadores (Timers)](#temporizadores-timers)
+   4.7 [Barreras (Barriers)](#barreras-barriers)
 5. [El problema productor-consumidor](#)
    5.1 [Solución con Mecanismos Básicos (Lock y condition)](#)
    5.2 [Solución con la clase Queue](#)
@@ -169,9 +169,178 @@ Mientras un hilo se bloquea, otro se puede seguir ejecutando ya que agarra el GI
 
 [Volver al inicio de sección](#indice-2)
 
-### ALmacenamiento local
+### Almacenamiento local
+Cuando varios hilos comparten memoria, necesitaremos a veces que cada uno tenga su propia copia independiente de ciertas variables.
+Una variable en apariencia global pero de la cual cada hilo tiene su copia.
+
+La solución a esto es usar **threading.local()**. Se trata de un objeto que funciona como un almacén de las variables con los datos locales de cada hilo.
+
+* creamos un objeto local_data = **threading.local()**
+* le asignamos atributos como si fuera un objeto
+* cada hilo accede a sus propios valores
+
+```
+import threading
+import time
+import random
+
+# Objeto que almacenará datos específicos de cada hilo
+datos_locales = threading.local()
+
+def trabajador(id_hilo):
+    # Cada hilo tendrá su "nombre" independiente aunque se use el mismo objeto
+    datos_locales.nombre = f"Hilo-{id_hilo}"
+    datos_locales.contador = 0
+
+    for _ in range(5):
+        time.sleep(random.uniform(0.1, 0.3))
+        datos_locales.contador += 1
+        print(f"[{datos_locales.nombre}] contador = {datos_locales.contador}")
+
+if __name__ == "__main__":
+    hilos = [threading.Thread(target=trabajador, args=(i,)) for i in range(3)]
+
+    for h in hilos:
+        h.start()
+
+    for h in hilos:
+        h.join()
+
+    print("Finalizado.")
+```
 
 [Volver al inicio de sección](#indice-2)
 
 ### Herencia de la clase THREAD
+La alternativa a usar **target=** es crear una clase que herede de **Thread** y sobreescriba el método **run()**. Sirve para mantener estado, atributos o mètodos auxiliares, además de mejorar la legibilidad del código.
+```
+import threading
+import time
+
+class TareaContador(threading.Thread):
+    def __init__(self, nombre, limite, delay=1):
+        super().__init__(name=nombre)
+        self.limite = limite
+        self.delay = delay
+
+    def run(self):
+        for i in range(1, self.limite + 1):
+            print(f"Name: [{self.name}], Ident: [{self.ident}]  Valor: {i}")
+            time.sleep(self.delay)
+
+if __name__ == "__main__":
+    hilo = TareaContador("ContadorHilo", limite=5, delay=0.5)
+
+    print("[Principal] Iniciando hilo contador...")
+    hilo.start()
+
+    hilo.join()
+    print("[Principal] El hilo contador ha terminado.")
+```
 [Volver al inicio de sección](#indice-2)
+
+## SINCRONISMO
+***
+### INDICE
+1. <span></span>[Lock - exclusión mutua básica](#lock-exclusión-mutua-básica-1)
+2. [Rlock - lock reentrante](#rlock---lock-reentrante)
+3. [Event](#event)
+4. [Condition](#condition)
+5. [Semaphore - control de recursos contados](#semaphore---control-de-recursos-contados)
+6. [Temporizadores (Timers)](#temporizadores-timers)
+7. [Barreras (Barriers)](#barreras-barriers)
+
+Cuando varios hilos acceden a los recursos compartidos sin ningún tipo de control, aparecen las condiciones de carrera, resultados no deterministas y corrupción de estado.
+
+Threading ofrece soluciones de sincronización para coordinar el acceso y garantizar consistencia.
+
+[Volver al inicio](#indice)
+
+### Lock-exclusión mutua básica
+Los **Lock** garantizan que solo un hilo entre en la región crítica a la vez.
+
+Dos **formas de usarlo**:
+* **acquire() / release()**: útil cuando el control no cabe en un bloque compacto.
+* **with lock**: más seguro pq libera el lock aunque haya excepciones. Reduce el riesgo de errores al cerrarse el candado automáticamente.
+
+**ejemplo con acquire()**:
+```
+import threading
+import time
+
+contador = 0
+lock = threading.Lock()
+
+def incrementar(n):
+    global contador
+    for _ in range(n):
+        lock.acquire()
+        try:
+            temp = contador
+            temp += 1
+            time.sleep(0.001)
+            contador = temp
+        finally:
+            lock.release()
+
+if __name__ == "__main__":
+    hilos = [threading.Thread(target=incrementar, args=(100,)) for _ in range(5)]
+    for h in hilos: h.start()
+    for h in hilos: h.join()
+    print("Valor final (acquire/release):", contador)
+```
+
+**ejemplo con with lock**:
+```
+import threading
+import time
+
+contador = 0
+lock = threading.Lock()
+
+def incrementar(n):
+    global contador
+    for _ in range(n):
+        with lock:  # adquiere y libera automáticamente
+            temp = contador
+            temp += 1
+            time.sleep(0.001)
+            contador = temp
+
+if __name__ == "__main__":
+    hilos = [threading.Thread(target=incrementar, args=(100,)) for _ in range(5)]
+    for h in hilos: h.start()
+    for h in hilos: h.join()
+    print("Valor final (with):", contador)
+```
+[Volver al inicio de sección](#indice-3)
+
+### Rlock - lock reentrante
+
+
+[Volver al inicio de sección](#indice-3)
+
+### Event
+
+
+[Volver al inicio de sección](#indice-3)
+
+### Condition
+
+
+[Volver al inicio de sección](#indice-3)
+
+### Semaphore - control de recursos contados
+
+
+[Volver al inicio de sección](#indice-3)
+
+### Temporizadores (Timers)
+
+
+[Volver al inicio de sección](#indice-3)
+
+### Barreras (Barriers)
+
+
+[Volver al inicio de sección](#indice-3)
