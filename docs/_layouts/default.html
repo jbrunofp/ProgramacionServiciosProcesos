@@ -51,10 +51,10 @@
 
   <div class="layout">
     <nav class="sidebar">
-      {% assign paginas = site.pages | where_exp: "p", "p.path contains '.md'" | where_exp: "p", "p.path != 'index.md'" | sort: "path" %}
+      {% assign paginas = site.pages | where_exp: "p", "p.path contains '.md'" | where_exp: "p", "p.dir contains '/Apuntes/'" | sort: "path" %}
       {% assign grupos = paginas | group_by: "dir" %}
       {% for g in grupos %}
-        {% assign label = g.name | remove_first: "/" | split: "/" | join: " › " %}
+        {% assign label = g.name | remove: "/Apuntes/" | remove_first: "/" | replace: "/", " › " | replace: "_", " " %}
         <details {% if g.name == page.dir %}open{% endif %}>
           <summary>{% if label == "" %}General{% else %}{{ label }}{% endif %}</summary>
           <ul>
