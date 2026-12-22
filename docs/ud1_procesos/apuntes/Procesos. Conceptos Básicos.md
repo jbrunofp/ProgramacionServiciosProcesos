@@ -1,7 +1,7 @@
 # PROCESOS. CONCEPTOS BÁSICOS
 
 ## ÍNDICE
-1. <span></span>[Introduuuuucción](#introducción-y-fundamentos)
+1. <span></span>[Introducción](#introducción-y-fundamentos)
 2. [Concurrencia y distribución](#concurrencia-y-distribución)
 3. [Gestión de proceso](#gestión-de-procesos)
 
