@@ -3,12 +3,12 @@ layout: null
 permalink: /search.json
 ---
 [
-{%- assign paginas = site.pages | where_exp: "p", "p.path contains '.md'" | where_exp: "p", "p.path != 'index.md'" -%},
+{%- assign paginas = site.pages | where_exp: "p", "p.path contains '.md'" | where_exp: "p", "p.dir contains '/Apuntes/' or p.dir contains '/apuntes/'" -%},
 {%- for p in paginas -%}
   {
     "title": {{ p.name | remove: ".md" | replace: "_", " " | replace: "-", " " | jsonify }},
     "url": {{ p.url | relative_url | jsonify }},
-    "folder": {{ p.dir | jsonify }},
+    "folder": {{ p.dir | remove_first: "/" | split: "/" | first | replace: "_", " " | jsonify }},
     "content": {{ p.content | default: "" | strip_html | strip_newlines | replace: "\t", " " | jsonify }}
   }{% unless forloop.last %},{% endunless %}
 {%- endfor %}
