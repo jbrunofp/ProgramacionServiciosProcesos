@@ -51,14 +51,14 @@
 
   <div class="layout">
     <nav class="sidebar">
-      {% assign paginas = site.pages | where_exp: "p", "p.path contains '.md'" | where_exp: "p", "p.dir contains '/Apuntes/'" | sort: "path" %}
-      {% assign grupos = paginas | group_by: "dir" %}
-      {% for g in grupos %}
-        {% assign label = g.name | remove: "/Apuntes/" | remove_first: "/" | replace: "/", " › " | replace: "_", " " %}
-        <details {% if g.name == page.dir %}open{% endif %}>
-          <summary>{% if label == "" %}General{% else %}{{ label }}{% endif %}</summary>
+      {% assign paginas = site.pages | where_exp: "p", "p.path contains '.md'" | where_exp: "p", "p.dir contains '/Apuntes/' or p.dir contains '/apuntes/'" | sort: "path" %}
+      {% assign page_tema = page.dir | remove_first: "/" | split: "/" | first %}
+      {% assign temas = paginas | group_by_exp: "p", "p.dir | remove_first: '/' | split: '/' | first" %}
+      {% for t in temas %}
+        <details {% if t.name == page_tema %}open{% endif %}>
+          <summary>{{ t.name | replace: "_", " " }}</summary>
           <ul>
-            {% for p in g.items %}
+            {% for p in t.items %}
               <li><a href="{{ p.url | relative_url }}"{% if p.url == page.url %} class="active"{% endif %}>{{ p.name | remove: ".md" | replace: "-", " " | replace: "_", " " }}</a></li>
             {% endfor %}
           </ul>
